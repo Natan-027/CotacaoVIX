@@ -2,7 +2,7 @@
  "data": "2026-12-01",
  "data_br": "01/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-01T10:01:11-03:00",
+ "atualizado_em": "2026-12-01T10:46:04-03:00",
  "completo": false,
  "itens": [
   {
@@ -305,6 +305,132 @@
    "minimo": 2.21,
    "preco": 2.4,
    "maximo": 2.58
+  },
+  {
+   "produto": "ABACAXI PEROLA MIUDO",
+   "embalagem": "UN",
+   "minimo": 2.38,
+   "preco": 2.63,
+   "maximo": 2.88
+  },
+  {
+   "produto": "ABACAXI PEROLA GRAUDO",
+   "embalagem": "UN 1,5 KG",
+   "minimo": 6.0,
+   "preco": 6.25,
+   "maximo": 6.42
+  },
+  {
+   "produto": "ABACAXI PEROLA MEDIO",
+   "embalagem": "UN",
+   "minimo": 4.38,
+   "preco": 4.63,
+   "maximo": 4.88
+  },
+  {
+   "produto": "BANANA FIGO CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA MACA CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 4.5,
+   "preco": 4.5,
+   "maximo": 4.5
+  },
+  {
+   "produto": "BANANA MACA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.19,
+   "preco": 3.19,
+   "maximo": 3.19
+  },
+  {
+   "produto": "BANANA NANICA CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.28,
+   "preco": 3.33,
+   "maximo": 3.44
+  },
+  {
+   "produto": "BANANA NANICA CLIM PRIMEIRA",
+   "embalagem": "KG",
+   "minimo": 2.05,
+   "preco": 2.15,
+   "maximo": 2.25
+  },
+  {
+   "produto": "BANANA NANICA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 1.75,
+   "preco": 1.75,
+   "maximo": 1.75
+  },
+  {
+   "produto": "BANANA OURO CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 4.5,
+   "preco": 4.5,
+   "maximo": 4.5
+  },
+  {
+   "produto": "BANANA OURO CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA PRATA CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 5.06,
+   "preco": 5.17,
+   "maximo": 5.22
+  },
+  {
+   "produto": "BANANA PRATA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 2.42,
+   "preco": 2.55,
+   "maximo": 2.66
+  },
+  {
+   "produto": "BANANA PRATA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 1.89,
+   "preco": 1.92,
+   "maximo": 1.97
+  },
+  {
+   "produto": "BANANA TERRA CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 5.28,
+   "preco": 5.33,
+   "maximo": 5.44
+  },
+  {
+   "produto": "BANANA TERRA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.67,
+   "preco": 3.79,
+   "maximo": 3.93
+  },
+  {
+   "produto": "BANANA TERRA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 2.17,
+   "preco": 2.31,
+   "maximo": 2.45
+  },
+  {
+   "produto": "COCO SECO",
+   "embalagem": "KG",
+   "minimo": 7.0,
+   "preco": 7.0,
+   "maximo": 7.0
   },
   {
    "produto": "LARANJA BAIA T 84-120",
