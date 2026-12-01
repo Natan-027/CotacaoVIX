@@ -2,7 +2,7 @@
  "data": "2026-12-01",
  "data_br": "01/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-01T09:30:55-03:00",
+ "atualizado_em": "2026-12-01T09:46:02-03:00",
  "completo": false,
  "itens": [
   {
@@ -188,6 +188,27 @@
    "maximo": 7.14
   },
   {
+   "produto": "ABOBORA JACARE MADURA",
+   "embalagem": "KG",
+   "minimo": 2.89,
+   "preco": 2.89,
+   "maximo": 2.89
+  },
+  {
+   "produto": "ABOBORA MARANHAO",
+   "embalagem": "KG",
+   "minimo": 2.96,
+   "preco": 2.96,
+   "maximo": 2.96
+  },
+  {
+   "produto": "ABOBORA JAPONESA",
+   "embalagem": "KG",
+   "minimo": 3.42,
+   "preco": 3.42,
+   "maximo": 3.42
+  },
+  {
    "produto": "PIMENTAO AMARELO",
    "embalagem": "KG",
    "minimo": 10.58,
@@ -200,6 +221,27 @@
    "minimo": 10.58,
    "preco": 10.75,
    "maximo": 11.0
+  },
+  {
+   "produto": "ALHO IMP BRANCO CHINES",
+   "embalagem": "KG",
+   "minimo": 18.04,
+   "preco": 18.63,
+   "maximo": 19.21
+  },
+  {
+   "produto": "BATATA LISA AGATHA ESP",
+   "embalagem": "KG",
+   "minimo": 5.72,
+   "preco": 5.95,
+   "maximo": 6.2
+  },
+  {
+   "produto": "ABACATE COMUM EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.21,
+   "preco": 2.4,
+   "maximo": 2.58
   },
   {
    "produto": "LARANJA BAIA T 84-120",
