@@ -2,8 +2,8 @@
  "data": "2026-12-02",
  "data_br": "02/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-02T09:31:11-03:00",
- "completo": false,
+ "atualizado_em": "2026-12-02T09:46:06-03:00",
+ "completo": true,
  "itens": [
   {
    "produto": "AGRIAO",
@@ -284,6 +284,20 @@
    "minimo": 1.85,
    "preco": 1.94,
    "maximo": 2.04
+  },
+  {
+   "produto": "PIMENTAO AMARELO",
+   "embalagem": "KG",
+   "minimo": 9.89,
+   "preco": 10.17,
+   "maximo": 10.56
+  },
+  {
+   "produto": "PIMENTAO VERMELHO",
+   "embalagem": "KG",
+   "minimo": 9.89,
+   "preco": 10.17,
+   "maximo": 10.56
   },
   {
    "produto": "PIMENTAO VERDE EXTRA A",
@@ -622,6 +636,20 @@
    "maximo": 4.44
   },
   {
+   "produto": "LARANJA BAIA T 84-120",
+   "embalagem": "KG",
+   "minimo": 4.94,
+   "preco": 5.06,
+   "maximo": 5.19
+  },
+  {
+   "produto": "LARANJA LIMA",
+   "embalagem": "KG",
+   "minimo": 5.08,
+   "preco": 5.25,
+   "maximo": 5.42
+  },
+  {
    "produto": "LARANJA PERA TIPO 96 -140",
    "embalagem": "KG",
    "minimo": 2.01,
@@ -643,11 +671,53 @@
    "maximo": 1.8
   },
   {
+   "produto": "LIMA DA PERSIA",
+   "embalagem": "KG",
+   "minimo": 5.56,
+   "preco": 5.56,
+   "maximo": 5.56
+  },
+  {
+   "produto": "LIMAO SICILIANO",
+   "embalagem": "KG",
+   "minimo": 8.22,
+   "preco": 8.33,
+   "maximo": 8.44
+  },
+  {
    "produto": "LIMAO TAHITI T 256-324",
    "embalagem": "KG",
    "minimo": 6.0,
    "preco": 6.0,
    "maximo": 6.0
+  },
+  {
+   "produto": "MACA FUJI CAT. 1 T. 110-120",
+   "embalagem": "KG",
+   "minimo": 6.48,
+   "preco": 6.67,
+   "maximo": 6.85
+  },
+  {
+   "produto": "MACA FUJI CAT. 1 T.135-150",
+   "embalagem": "KG",
+   "minimo": 6.11,
+   "preco": 6.44,
+   "maximo": 6.78
+  },
+  {
+   "produto": "MACA GALA CAT. 1 T. 110-120",
+   "embalagem": "KG",
+   "minimo": 6.79,
+   "preco": 6.91,
+   "maximo": 7.03
+  },
+  {
+   "produto": "MACA GALA CAT. 1 T. 135-150",
+   "embalagem": "KG",
+   "minimo": 6.24,
+   "preco": 6.35,
+   "maximo": 6.47
   },
   {
    "produto": "MAMAO FORMOSA",
@@ -671,6 +741,20 @@
    "maximo": 6.89
   },
   {
+   "produto": "MANGA PALMER EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.6,
+   "preco": 3.84,
+   "maximo": 4.08
+  },
+  {
+   "produto": "MANGA TOMMY EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.81,
+   "preco": 3.98,
+   "maximo": 4.15
+  },
+  {
    "produto": "MARACUJA AZEDO EXTRA AAA",
    "embalagem": "KG",
    "minimo": 12.11,
@@ -683,6 +767,13 @@
    "minimo": 8.11,
    "preco": 8.33,
    "maximo": 8.44
+  },
+  {
+   "produto": "MELANCIA BABY",
+   "embalagem": "KG",
+   "minimo": 4.46,
+   "preco": 4.54,
+   "maximo": 4.63
   },
   {
    "produto": "MELANCIA REDONDA GRAUDA",
@@ -699,6 +790,41 @@
    "maximo": 2.5
   },
   {
+   "produto": "MELAO ORANGE",
+   "embalagem": "KG",
+   "minimo": 12.96,
+   "preco": 13.06,
+   "maximo": 13.24
+  },
+  {
+   "produto": "MELAO PELE DE SAPO",
+   "embalagem": "KG",
+   "minimo": 4.66,
+   "preco": 4.74,
+   "maximo": 4.79
+  },
+  {
+   "produto": "MELAO AMARELO EXTRA",
+   "embalagem": "KG",
+   "minimo": 10.0,
+   "preco": 10.0,
+   "maximo": 10.0
+  },
+  {
+   "produto": "MELAO AMARELO PRIMEIRA",
+   "embalagem": "KG",
+   "minimo": 6.5,
+   "preco": 6.5,
+   "maximo": 6.5
+  },
+  {
+   "produto": "MELAO AMARELO SEGUNDA",
+   "embalagem": "KG",
+   "minimo": 3.85,
+   "preco": 3.85,
+   "maximo": 3.85
+  },
+  {
    "produto": "MORANGO GRAUDO",
    "embalagem": "KG",
    "minimo": 16.22,
@@ -711,6 +837,90 @@
    "minimo": 11.33,
    "preco": 12.33,
    "maximo": 13.67
+  },
+  {
+   "produto": "PESSEGO NAC",
+   "embalagem": "KG",
+   "minimo": 9.65,
+   "preco": 9.79,
+   "maximo": 10.0
+  },
+  {
+   "produto": "UVA RED GLOBE",
+   "embalagem": "KG",
+   "minimo": 16.88,
+   "preco": 16.88,
+   "maximo": 16.88
+  },
+  {
+   "produto": "UVA CRIMSON",
+   "embalagem": "KG",
+   "minimo": 11.25,
+   "preco": 11.25,
+   "maximo": 11.25
+  },
+  {
+   "produto": "UVA ITALIA EXTRA",
+   "embalagem": "KG",
+   "minimo": 11.25,
+   "preco": 11.41,
+   "maximo": 11.51
+  },
+  {
+   "produto": "UVA NIAGARA EXTRA",
+   "embalagem": "KG",
+   "minimo": 14.58,
+   "preco": 14.75,
+   "maximo": 15.0
+  },
+  {
+   "produto": "AMEIXA IMPORTADA",
+   "embalagem": "KG",
+   "minimo": 14.26,
+   "preco": 14.56,
+   "maximo": 14.85
+  },
+  {
+   "produto": "KIWI IMPORTADO",
+   "embalagem": "KG",
+   "minimo": 21.3,
+   "preco": 22.0,
+   "maximo": 22.7
+  },
+  {
+   "produto": "MACA GRAND SMITH EXTRA",
+   "embalagem": "KG",
+   "minimo": 12.14,
+   "preco": 12.34,
+   "maximo": 12.53
+  },
+  {
+   "produto": "MACA RED DELICIOUS EXTRA",
+   "embalagem": "KG",
+   "minimo": 10.96,
+   "preco": 11.58,
+   "maximo": 12.19
+  },
+  {
+   "produto": "PERA D'ANJOU",
+   "embalagem": "KG",
+   "minimo": 8.89,
+   "preco": 9.17,
+   "maximo": 9.35
+  },
+  {
+   "produto": "PERA PORTUGUESA",
+   "embalagem": "KG",
+   "minimo": 12.42,
+   "preco": 12.75,
+   "maximo": 13.08
+  },
+  {
+   "produto": "PERA PACK TRIUMPH",
+   "embalagem": "KG",
+   "minimo": 8.29,
+   "preco": 8.58,
+   "maximo": 8.83
   },
   {
    "produto": "OVOS CODORNA",
@@ -746,6 +956,13 @@
    "minimo": 171.0,
    "preco": 173.0,
    "maximo": 175.0
+  },
+  {
+   "produto": "AMENDOIM COM CASCA",
+   "embalagem": "KG",
+   "minimo": 7.6,
+   "preco": 7.6,
+   "maximo": 7.6
   },
   {
    "produto": "FEIJAO PRETO",
