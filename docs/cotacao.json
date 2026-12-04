@@ -2,8 +2,8 @@
  "data": "2026-12-04",
  "data_br": "04/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-04T09:45:57-03:00",
- "completo": false,
+ "atualizado_em": "2026-12-04T10:01:09-03:00",
+ "completo": true,
  "itens": [
   {
    "produto": "AGRIAO",
@@ -216,11 +216,81 @@
    "maximo": 3.82
   },
   {
+   "produto": "ABOBRINHA PRINCESA",
+   "embalagem": "KG",
+   "minimo": 2.35,
+   "preco": 2.35,
+   "maximo": 2.35
+  },
+  {
    "produto": "ABOBRINHA ITALIANA EXTRA",
    "embalagem": "KG",
    "minimo": 2.57,
    "preco": 2.71,
    "maximo": 2.78
+  },
+  {
+   "produto": "BERINJELA EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.63,
+   "preco": 3.63,
+   "maximo": 3.63
+  },
+  {
+   "produto": "CHUCHU EXTRA",
+   "embalagem": "KG",
+   "minimo": 1.39,
+   "preco": 1.5,
+   "maximo": 1.62
+  },
+  {
+   "produto": "JILO COMPRIDO EXTRA",
+   "embalagem": "KG",
+   "minimo": 4.38,
+   "preco": 4.55,
+   "maximo": 4.73
+  },
+  {
+   "produto": "JILO REDONDO EXTRA",
+   "embalagem": "KG",
+   "minimo": 4.38,
+   "preco": 4.55,
+   "maximo": 4.73
+  },
+  {
+   "produto": "MAXIXE",
+   "embalagem": "KG",
+   "minimo": 4.67,
+   "preco": 4.67,
+   "maximo": 4.67
+  },
+  {
+   "produto": "MILHO VERDE COM PALHA",
+   "embalagem": "KG",
+   "minimo": 2.86,
+   "preco": 2.86,
+   "maximo": 2.86
+  },
+  {
+   "produto": "MILHO VERDE SEM PALHA",
+   "embalagem": "KG",
+   "minimo": 7.25,
+   "preco": 7.25,
+   "maximo": 7.25
+  },
+  {
+   "produto": "PEPINO JAPONES",
+   "embalagem": "KG",
+   "minimo": 2.11,
+   "preco": 2.17,
+   "maximo": 2.22
+  },
+  {
+   "produto": "PEPINO COMUM EXTRA A",
+   "embalagem": "KG",
+   "minimo": 1.88,
+   "preco": 1.88,
+   "maximo": 1.88
   },
   {
    "produto": "PIMENTAO AMARELO",
@@ -237,11 +307,88 @@
    "maximo": 6.63
   },
   {
+   "produto": "PIMENTAO VERDE EXTRA A",
+   "embalagem": "KG",
+   "minimo": 4.44,
+   "preco": 4.44,
+   "maximo": 4.44
+  },
+  {
+   "produto": "QUIABO EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.64,
+   "preco": 3.79,
+   "maximo": 3.99
+  },
+  {
+   "produto": "TOMATE CEREJA",
+   "embalagem": "KG",
+   "minimo": 4.67,
+   "preco": 5.08,
+   "maximo": 5.53
+  },
+  {
+   "produto": "TOMATE ITALIANO",
+   "embalagem": "KG",
+   "minimo": 8.0,
+   "preco": 8.55,
+   "maximo": 9.0
+  },
+  {
+   "produto": "TOMATE LONGA VIDA EXTRA AA",
+   "embalagem": "KG",
+   "minimo": 11.67,
+   "preco": 12.1,
+   "maximo": 12.5
+  },
+  {
+   "produto": "TOMATE LONGA VIDA EXTRA A",
+   "embalagem": "KG",
+   "minimo": 6.4,
+   "preco": 7.2,
+   "maximo": 7.5
+  },
+  {
+   "produto": "VAGEM RASTEIRA",
+   "embalagem": "KG",
+   "minimo": 10.12,
+   "preco": 10.37,
+   "maximo": 10.49
+  },
+  {
+   "produto": "VAGEM MACARRAO EXTRA",
+   "embalagem": "KG",
+   "minimo": 5.19,
+   "preco": 5.57,
+   "maximo": 5.95
+  },
+  {
+   "produto": "AIPIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.78,
+   "preco": 2.83,
+   "maximo": 2.94
+  },
+  {
+   "produto": "ALHO BRASILEIRO N.5/6",
+   "embalagem": "KG",
+   "minimo": 18.0,
+   "preco": 18.0,
+   "maximo": 18.0
+  },
+  {
    "produto": "ALHO IMP BRANCO CHINES",
    "embalagem": "KG",
    "minimo": 17.0,
    "preco": 17.0,
    "maximo": 17.0
+  },
+  {
+   "produto": "BATATA BAROA EXTRA A",
+   "embalagem": "KG",
+   "minimo": 6.0,
+   "preco": 6.0,
+   "maximo": 6.0
   },
   {
    "produto": "BATATA LISA AGATHA ESP",
@@ -258,11 +405,46 @@
    "maximo": 3.82
   },
   {
+   "produto": "BATATA DOCE EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.64,
+   "preco": 3.67,
+   "maximo": 3.72
+  },
+  {
+   "produto": "BATATA DOCE ESPECIAL",
+   "embalagem": "KG",
+   "minimo": 2.69,
+   "preco": 2.69,
+   "maximo": 2.69
+  },
+  {
    "produto": "BATATA LISA ASTER.ESP",
    "embalagem": "KG",
    "minimo": 6.8,
    "preco": 6.8,
    "maximo": 6.8
+  },
+  {
+   "produto": "BETERRABA EXTRA",
+   "embalagem": "KG",
+   "minimo": 6.28,
+   "preco": 6.33,
+   "maximo": 6.44
+  },
+  {
+   "produto": "BETERRABA ESPECIAL",
+   "embalagem": "KG",
+   "minimo": 4.88,
+   "preco": 4.88,
+   "maximo": 4.88
+  },
+  {
+   "produto": "CARA EXTRA",
+   "embalagem": "KG",
+   "minimo": 5.26,
+   "preco": 5.26,
+   "maximo": 5.26
   },
   {
    "produto": "CEBOLA AMARELA C3",
@@ -305,6 +487,20 @@
    "minimo": 3.94,
    "preco": 3.94,
    "maximo": 3.94
+  },
+  {
+   "produto": "GENGIBRE EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.68,
+   "preco": 2.68,
+   "maximo": 2.68
+  },
+  {
+   "produto": "INHAME DEDO EXTRA",
+   "embalagem": "KG",
+   "minimo": 6.0,
+   "preco": 6.0,
+   "maximo": 6.0
   },
   {
    "produto": "ABACATE COMUM EXTRA",
