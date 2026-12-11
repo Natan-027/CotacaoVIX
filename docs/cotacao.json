@@ -2,8 +2,8 @@
  "data": "2026-12-11",
  "data_br": "11/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-11T09:45:57-03:00",
- "completo": false,
+ "atualizado_em": "2026-12-11T10:01:32-03:00",
+ "completo": true,
  "itens": [
   {
    "produto": "ATUM",
@@ -314,6 +314,13 @@
    "maximo": 3.88
   },
   {
+   "produto": "ABÓBORA JACARE VERDE",
+   "embalagem": "KG",
+   "minimo": 3.04,
+   "preco": 3.11,
+   "maximo": 3.26
+  },
+  {
    "produto": "MORANGA COMUM",
    "embalagem": "KG",
    "minimo": 3.83,
@@ -326,6 +333,20 @@
    "minimo": 3.82,
    "preco": 3.82,
    "maximo": 3.82
+  },
+  {
+   "produto": "ABOBRINHA PRINCESA",
+   "embalagem": "KG",
+   "minimo": 2.94,
+   "preco": 3.09,
+   "maximo": 3.19
+  },
+  {
+   "produto": "ABOBRINHA ITALIANA EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.13,
+   "preco": 3.28,
+   "maximo": 3.39
   },
   {
    "produto": "PIMENTAO AMARELO",
@@ -419,6 +440,146 @@
    "maximo": 2.92
   },
   {
+   "produto": "ABACAXI PEROLA MIUDO",
+   "embalagem": "UN",
+   "minimo": 2.0,
+   "preco": 2.25,
+   "maximo": 2.42
+  },
+  {
+   "produto": "ABACAXI PEROLA GRAUDO",
+   "embalagem": "UN 1,5 KG",
+   "minimo": 6.0,
+   "preco": 6.25,
+   "maximo": 6.42
+  },
+  {
+   "produto": "ABACAXI PEROLA MEDIO",
+   "embalagem": "UN",
+   "minimo": 4.0,
+   "preco": 4.25,
+   "maximo": 4.42
+  },
+  {
+   "produto": "BANANA FIGO CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA MACA CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 4.5,
+   "preco": 4.5,
+   "maximo": 4.5
+  },
+  {
+   "produto": "BANANA MACA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA NANICA CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.5,
+   "preco": 3.5,
+   "maximo": 3.5
+  },
+  {
+   "produto": "BANANA NANICA CLIM PRIMEIRA",
+   "embalagem": "KG",
+   "minimo": 1.89,
+   "preco": 1.92,
+   "maximo": 1.97
+  },
+  {
+   "produto": "BANANA NANICA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 1.63,
+   "preco": 1.63,
+   "maximo": 1.63
+  },
+  {
+   "produto": "BANANA OURO CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 4.5,
+   "preco": 4.5,
+   "maximo": 4.5
+  },
+  {
+   "produto": "BANANA OURO CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA PRATA CLIM EXT",
+   "embalagem": "KG",
+   "minimo": 5.0,
+   "preco": 5.0,
+   "maximo": 5.0
+  },
+  {
+   "produto": "BANANA PRATA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "BANANA PRATA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 2.19,
+   "preco": 2.31,
+   "maximo": 2.44
+  },
+  {
+   "produto": "BANANA TERRA CLIM EXTRA",
+   "embalagem": "KG",
+   "minimo": 5.5,
+   "preco": 5.5,
+   "maximo": 5.5
+  },
+  {
+   "produto": "BANANA TERRA CLIM PRIM",
+   "embalagem": "KG",
+   "minimo": 3.83,
+   "preco": 4.0,
+   "maximo": 4.17
+  },
+  {
+   "produto": "BANANA TERRA CLIM SEG",
+   "embalagem": "KG",
+   "minimo": 2.08,
+   "preco": 2.44,
+   "maximo": 2.73
+  },
+  {
+   "produto": "COCO SECO",
+   "embalagem": "KG",
+   "minimo": 7.25,
+   "preco": 7.25,
+   "maximo": 7.25
+  },
+  {
+   "produto": "COCO VERDE GRANDE",
+   "embalagem": "UN 2,0 KG",
+   "minimo": 3.0,
+   "preco": 3.0,
+   "maximo": 3.0
+  },
+  {
+   "produto": "GOIABA VERMELHA EXTRA",
+   "embalagem": "KG",
+   "minimo": 5.78,
+   "preco": 5.83,
+   "maximo": 5.94
+  },
+  {
    "produto": "LARANJA BAIA T 84-120",
    "embalagem": "KG",
    "minimo": 4.78,
@@ -496,6 +657,27 @@
    "maximo": 6.23
   },
   {
+   "produto": "MAMAO FORMOSA",
+   "embalagem": "KG",
+   "minimo": 5.13,
+   "preco": 5.13,
+   "maximo": 5.13
+  },
+  {
+   "produto": "MAMAO HAWAY TIPO 21",
+   "embalagem": "KG",
+   "minimo": 5.75,
+   "preco": 5.75,
+   "maximo": 5.75
+  },
+  {
+   "produto": "MAMAO HAWAY TIPO 18",
+   "embalagem": "KG",
+   "minimo": 6.88,
+   "preco": 6.88,
+   "maximo": 6.88
+  },
+  {
    "produto": "MANGA PALMER EXTRA",
    "embalagem": "KG",
    "minimo": 5.0,
@@ -510,11 +692,32 @@
    "maximo": 5.4
   },
   {
+   "produto": "MARACUJA AZEDO EXTRA AAA",
+   "embalagem": "KG",
+   "minimo": 17.25,
+   "preco": 17.25,
+   "maximo": 17.25
+  },
+  {
+   "produto": "MARACUJA AZEDO EXTRA AA",
+   "embalagem": "KG",
+   "minimo": 9.5,
+   "preco": 9.5,
+   "maximo": 9.5
+  },
+  {
    "produto": "MELANCIA BABY",
    "embalagem": "KG",
    "minimo": 4.15,
    "preco": 4.29,
    "maximo": 4.43
+  },
+  {
+   "produto": "MELANCIA REDONDA GRAUDA",
+   "embalagem": "KG",
+   "minimo": 2.5,
+   "preco": 2.5,
+   "maximo": 2.5
   },
   {
    "produto": "MELAO ORANGE",
@@ -550,6 +753,20 @@
    "minimo": 3.69,
    "preco": 3.69,
    "maximo": 3.69
+  },
+  {
+   "produto": "MORANGO GRAUDO",
+   "embalagem": "KG",
+   "minimo": 22.92,
+   "preco": 23.75,
+   "maximo": 25.0
+  },
+  {
+   "produto": "MORANGO MÉDIO",
+   "embalagem": "KG",
+   "minimo": 13.11,
+   "preco": 14.33,
+   "maximo": 15.33
   },
   {
    "produto": "UVA CRIMSON",
@@ -620,13 +837,6 @@
    "minimo": 8.77,
    "preco": 9.1,
    "maximo": 9.44
-  },
-  {
-   "produto": "PESSEGO IMPORTADO",
-   "embalagem": "KG",
-   "minimo": 4.41,
-   "preco": 4.48,
-   "maximo": 4.58
   },
   {
    "produto": "OVOS CODORNA",
