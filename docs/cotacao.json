@@ -2,7 +2,7 @@
  "data": "2026-12-11",
  "data_br": "11/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-11T09:31:15-03:00",
+ "atualizado_em": "2026-12-11T09:45:57-03:00",
  "completo": false,
  "itens": [
   {
@@ -300,6 +300,34 @@
    "maximo": 7.14
   },
   {
+   "produto": "ABOBORA JACARE MADURA",
+   "embalagem": "KG",
+   "minimo": 3.03,
+   "preco": 3.03,
+   "maximo": 3.03
+  },
+  {
+   "produto": "ABOBORA MARANHAO",
+   "embalagem": "KG",
+   "minimo": 3.88,
+   "preco": 3.88,
+   "maximo": 3.88
+  },
+  {
+   "produto": "MORANGA COMUM",
+   "embalagem": "KG",
+   "minimo": 3.83,
+   "preco": 3.83,
+   "maximo": 3.83
+  },
+  {
+   "produto": "ABOBORA JAPONESA",
+   "embalagem": "KG",
+   "minimo": 3.82,
+   "preco": 3.82,
+   "maximo": 3.82
+  },
+  {
    "produto": "PIMENTAO AMARELO",
    "embalagem": "KG",
    "minimo": 8.33,
@@ -312,6 +340,83 @@
    "minimo": 8.33,
    "preco": 8.5,
    "maximo": 8.67
+  },
+  {
+   "produto": "ALHO IMP BRANCO CHINES",
+   "embalagem": "KG",
+   "minimo": 16.0,
+   "preco": 16.5,
+   "maximo": 16.83
+  },
+  {
+   "produto": "BATATA LISA AGATHA ESP",
+   "embalagem": "KG",
+   "minimo": 5.78,
+   "preco": 5.95,
+   "maximo": 6.12
+  },
+  {
+   "produto": "BATATA LISA AGATHA PRIM",
+   "embalagem": "KG",
+   "minimo": 3.02,
+   "preco": 3.27,
+   "maximo": 3.42
+  },
+  {
+   "produto": "BATATA LISA ASTER.ESP",
+   "embalagem": "KG",
+   "minimo": 5.64,
+   "preco": 5.73,
+   "maximo": 5.78
+  },
+  {
+   "produto": "CEBOLA AMARELA C3",
+   "embalagem": "KG",
+   "minimo": 8.11,
+   "preco": 8.33,
+   "maximo": 8.44
+  },
+  {
+   "produto": "CEBOLA AMARELA C2",
+   "embalagem": "KG",
+   "minimo": 6.67,
+   "preco": 6.75,
+   "maximo": 6.83
+  },
+  {
+   "produto": "CEBOLA AMARELA C4",
+   "embalagem": "KG",
+   "minimo": 8.11,
+   "preco": 8.33,
+   "maximo": 8.44
+  },
+  {
+   "produto": "CEBOLA ROXA C3",
+   "embalagem": "KG",
+   "minimo": 9.67,
+   "preco": 10.0,
+   "maximo": 10.17
+  },
+  {
+   "produto": "CENOURA EXTRA A",
+   "embalagem": "KG",
+   "minimo": 4.83,
+   "preco": 5.0,
+   "maximo": 5.17
+  },
+  {
+   "produto": "CENOURA EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.78,
+   "preco": 3.83,
+   "maximo": 3.86
+  },
+  {
+   "produto": "ABACATE COMUM EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.42,
+   "preco": 2.64,
+   "maximo": 2.92
   },
   {
    "produto": "LARANJA BAIA T 84-120",
@@ -328,6 +433,27 @@
    "maximo": 4.94
   },
   {
+   "produto": "LARANJA PERA TIPO 96 -140",
+   "embalagem": "KG",
+   "minimo": 2.0,
+   "preco": 2.0,
+   "maximo": 2.0
+  },
+  {
+   "produto": "LARANJA PERA TIPO 64 - 88",
+   "embalagem": "KG",
+   "minimo": 2.0,
+   "preco": 2.0,
+   "maximo": 2.0
+  },
+  {
+   "produto": "LARANJA PERA TIPO 150 -216",
+   "embalagem": "KG",
+   "minimo": 1.9,
+   "preco": 1.9,
+   "maximo": 1.9
+  },
+  {
    "produto": "LIMA DA PERSIA",
    "embalagem": "KG",
    "minimo": 5.56,
@@ -340,6 +466,13 @@
    "minimo": 8.0,
    "preco": 8.0,
    "maximo": 8.0
+  },
+  {
+   "produto": "LIMAO TAHITI T 256-324",
+   "embalagem": "KG",
+   "minimo": 5.33,
+   "preco": 5.5,
+   "maximo": 5.67
   },
   {
    "produto": "MACA FUJI CAT. 1 T. 110-120",
