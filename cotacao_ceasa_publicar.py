@@ -74,6 +74,42 @@ def esperado(dia):
     return max(MINIMO_PRODUTOS, int(outros[-1] * FRACAO_COMPLETO))
 
 
+def produtos_do_dia_anterior(dia):
+    """Nomes dos produtos do último dia publicado ANTES de `dia` (vazio se não houver)."""
+    por_dia = {}
+    if CSV_ARQUIVO.exists():
+        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
+            for linha in csv.reader(f, delimiter=";"):
+                if len(linha) >= 4 and linha[0].isdigit():
+                    d = datetime(int(linha[2]), int(linha[1]), int(linha[0])).date()
+                    if d < dia:
+                        por_dia.setdefault(d, set()).add(linha[3])
+    return por_dia[max(por_dia)] if por_dia else set()
+
+
+def produtos_publicados(dia):
+    nomes = set()
+    if CSV_ARQUIVO.exists():
+        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
+            for linha in csv.reader(f, delimiter=";"):
+                if len(linha) >= 4 and tuple(linha[:3]) == chave(dia):
+                    nomes.add(linha[3])
+    return nomes
+
+
+def avaliar(dia, nomes):
+    """Diz se uma lista de produtos parece o boletim completo.
+    Completo = traz ao menos 90% dos produtos do dia anterior (pelo NOME, não só pela quantidade:
+    em 11/12/2026 o boletim veio com peixes a mais e tomates, batatas etc. ainda faltando)."""
+    if len(nomes) < MINIMO_PRODUTOS:
+        return False, []
+    anteriores = produtos_do_dia_anterior(dia)
+    if not anteriores:
+        return True, []
+    faltando = sorted(anteriores - set(nomes))
+    return len(anteriores & set(nomes)) >= len(anteriores) * FRACAO_COMPLETO, faltando
+
+
 def publicados(dia):
     return contagens().get(chave(dia), 0)
 
@@ -81,12 +117,15 @@ def publicados(dia):
 def precisa_rodar(dia, explicita):
     if not explicita and dia.weekday() >= 5:
         return False, f"{dia:%d/%m/%Y} é fim de semana: nada a fazer."
-    n, meta = publicados(dia), esperado(dia)
-    if n >= meta:
+    nomes = produtos_publicados(dia)
+    n = len(nomes)
+    completo, faltando = avaliar(dia, nomes)
+    if n and completo:
         return False, f"O boletim de {dia:%d/%m/%Y} já foi publicado completo ({n} produtos): nada a fazer."
     if n:
-        return True, (f"O boletim de {dia:%d/%m/%Y} foi publicado incompleto ({n} produtos, "
-                      f"esperado ao menos {meta}): vou consultar de novo.")
+        return True, (f"O boletim de {dia:%d/%m/%Y} foi publicado incompleto ({n} produtos; "
+                      f"faltam {len(faltando)} do dia anterior, ex.: {', '.join(faltando[:5])}): "
+                      "vou consultar de novo.")
     return True, f"Boletim de {dia:%d/%m/%Y} ainda não publicado: vou consultar o site."
 
 
@@ -372,18 +411,20 @@ def main():
         print("Nenhum produto para publicar (confira a lista PRODUTOS).")
         return 0
 
-    antes, meta = publicados(dia), esperado(dia)
-    if len(itens) <= antes:
-        print(f"O site ainda mostra {len(itens)} produtos para {dia:%d/%m/%Y}, e já publiquei {antes}: "
-              "nada mudou. Tento de novo na próxima rodada.")
+    antigos = produtos_publicados(dia)
+    novos = {it["produto"] for it in itens}
+    if antigos and (novos <= antigos):
+        print(f"O site ainda mostra {len(itens)} produtos para {dia:%d/%m/%Y}, nenhum novo em relação "
+              f"aos {len(antigos)} já publicados. Tento de novo na próxima rodada.")
         return 0
 
-    completo = len(itens) >= meta
+    completo, faltando = avaliar(dia, novos)
+    meta = f"faltam {len(faltando)} do dia anterior, ex.: {', '.join(faltando[:5])}"
     gravar_csv(dia, itens)
     pagina = data_da_pagina()
     if pagina is None or dia >= pagina:     # não troca a página de um dia mais novo por um dia antigo
         gerar_pagina(dia, itens, completo=completo)
-    situacao = "completo" if completo else f"ainda incompleto (esperado ao menos {meta})"
+    situacao = "completo" if completo else f"ainda incompleto ({meta})"
     print(f"Publicado: {len(itens)} produtos de {dia:%d/%m/%Y} ({situacao}) "
           f"em {CSV_ARQUIVO} e {SAIDA / 'cotacao.html'}.")
     return 0

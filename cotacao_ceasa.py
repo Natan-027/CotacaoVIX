@@ -1,434 +1,339 @@
 """
-Robô de PUBLICAÇÃO diária - CEASA-ES Grande Vitória
+Robô de cotação CEASA-ES (Grande Vitória)
 
-Roda várias vezes por dia (a cada 20 min, das 9h às 12h40, de seg. a sex.), pensado para
-o GitHub Actions. Em cada rodada:
+O que faz:
+  1. Abre o formulário do boletim
+  2. Escolhe o mercado "CEASA GRANDE VITÓRIA"
+  3. Escolhe a data mais recente disponível
+  4. Clica em Ok e lê a tabela de resultados
+  5. Acrescenta os dados em cotacoes_ceasa.xlsx (sem duplicar o mesmo dia)
 
-  1. Fim de semana, ou boletim de hoje já publicado COMPLETO?  -> encerra na hora.
-     (completo = ao menos 90% dos produtos do dia anterior; se veio pela metade, consulta de novo)
-  2. Abre o site e vê se a data de hoje já está disponível com a tabela de produtos.
-     Se ainda não saiu, encerra tranquilo (a próxima rodada tenta de novo).
-  3. Se saiu: grava o dia em dados/cotacoes.csv e gera docs/cotacao.html e docs/cotacao.json.
+Instalação (uma vez só):
+  pip install playwright pandas openpyxl lxml
+  playwright install chromium
 
-Precisa estar na mesma pasta que cotacao_ceasa.py e cotacao_ceasa_historico.py.
-
-Opções:
-  --precisa-rodar     só diz se vale a pena rodar (não abre o navegador)
-  --data AAAA-MM-DD   simula "hoje" com outra data (para testes; também vale ignorar fim de semana)
-                      (no GitHub, o mesmo vale pelo campo "data" ao rodar manualmente)
+Uso:
+  python cotacao_ceasa.py            # roda normalmente
+  python cotacao_ceasa.py --debug    # abre o navegador visível e salva prints/HTML na pasta debug/
 """
 
-import csv
-import html
-import json
-import os
+import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+from io import StringIO
 from pathlib import Path
 
-BRASILIA = timezone(timedelta(hours=-3))   # o Brasil não usa horário de verão
-CSV_ARQUIVO = Path("dados/cotacoes.csv")
-SAIDA = Path("docs")
+import pandas as pd
+from lxml import html as lxml_html
+from openpyxl import Workbook, load_workbook
+from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+
+URL = "http://200.198.51.71/detec/filtro_boletim_es/filtro_boletim_es.php"
+MERCADO = "CEASA GRANDE VITÓRIA"
+ARQUIVO = Path("cotacoes_ceasa.xlsx")
+NOME_ABA = "Cotações"
 CABECALHO = ["Dia", "Mês", "Ano", "Produto", "M.C."]
-MINIMO_PRODUTOS = int(os.environ.get("MINIMO_PRODUTOS", "20"))  # menos que isso = tabela incompleta
-FRACAO_COMPLETO = 0.9   # boletim completo = ao menos 90% dos produtos do dia anterior
+
+# Opcional: para gravar só alguns produtos, liste os nomes EXATAMENTE como no site.
+# Lista vazia = grava todos os produtos do boletim.
+# Exemplo: PRODUTOS = ["AGRIAO", "ALFACE CRESPA", "COUVE", "RUCULA"]
+PRODUTOS = []
+DEBUG = "--debug" in sys.argv
+PASTA_DEBUG = Path("debug")
 
 
-def argumento(nome):
-    if nome in sys.argv:
-        return sys.argv[sys.argv.index(nome) + 1]
+def salvar_debug(page, nome):
+    """Guarda print e HTML da página para facilitar ajustes."""
+    PASTA_DEBUG.mkdir(exist_ok=True)
+    page.screenshot(path=str(PASTA_DEBUG / f"{nome}.png"), full_page=True)
+    (PASTA_DEBUG / f"{nome}.html").write_text(page.content(), encoding="utf-8")
+
+
+def data_mais_recente(opcoes):
+    """opcoes: lista de dicts {value, text}. Devolve a opção com a data mais recente."""
+    validas = []
+    for op in opcoes:
+        texto = op["text"].strip()
+        for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y"):
+            try:
+                validas.append((datetime.strptime(texto, fmt), op))
+                break
+            except ValueError:
+                continue
+    if not validas:
+        raise RuntimeError(f"Nenhuma data reconhecida nas opções: {opcoes}")
+    return max(validas, key=lambda x: x[0])[1]
+
+
+def _um_numero(valor):
+    """Texto brasileiro ('1.234,50' ou '4,55') vira número; vazio vira NaN."""
+    txt = str(valor).strip().replace(".", "").replace(",", ".")
+    try:
+        return float(txt)
+    except ValueError:
+        return float("nan")
+
+
+NOMES = {"Produtos": "Produto", "MIN": "Mínimo", "MAX": "Máximo"}
+COLUNAS_PRECO = ["Mínimo", "M.C.", "Máximo"]
+
+
+def _texto(el):
+    return " ".join(el.text_content().split())
+
+
+def extrair_produtos(html_str):
+    """
+    Lê a tabela de produtos do boletim direto do HTML.
+    Pega a tabela MAIS INTERNA que tem o cabeçalho 'Produtos ... MIN', ignorando
+    as tabelas de layout que envolvem a página. Linhas com um único texto são
+    tratadas como título de grupo (se existirem).
+    """
+    doc = lxml_html.fromstring(html_str)
+    linhas_cab = doc.xpath(
+        "//tr[*[normalize-space()='Produtos'] and *[normalize-space()='MIN']]"
+    )
+    tabelas = []
+    for tr in linhas_cab:
+        t = tr.xpath("ancestor::table[1]")[0]
+        if t not in tabelas:
+            tabelas.append(t)
+
+    registros, grupos, ignoradas = [], [], 0
+    for t in tabelas:
+        cabecalho, grupo = None, ""
+        for tr in t.xpath("./tr | ./thead/tr | ./tbody/tr | ./tfoot/tr"):
+            cels = [_texto(c) for c in tr.xpath("./td | ./th")]
+            preenchidas = [c for c in cels if c]
+            if not preenchidas:
+                continue
+            if cels[0] == "Produtos":
+                cabecalho = [NOMES.get(c, c) for c in cels]
+                continue
+            if cabecalho is None:
+                continue
+            if len(preenchidas) == 1:  # linha de título de grupo
+                grupo = preenchidas[0]
+                if grupo not in grupos:
+                    grupos.append(grupo)
+                continue
+            if len(cels) != len(cabecalho):
+                ignoradas += 1  # linha fora do padrão; ignora
+                continue
+            reg = dict(zip(cabecalho, cels))
+            reg["Grupo"] = grupo
+            registros.append(reg)
+
+    if ignoradas:
+        print(f"Aviso: {ignoradas} linha(s) fora do padrão foram ignoradas.")
+    if not registros:
+        return None, grupos
+    df = pd.DataFrame(registros)
+    for col in COLUNAS_PRECO:
+        if col in df.columns:
+            df[col] = df[col].map(_um_numero)
+    df = df.replace("", pd.NA)
+    if df["Grupo"].eq("").all() or df["Grupo"].isna().all():
+        df = df.drop(columns="Grupo")
+    else:
+        ordem = ["Grupo"] + [c for c in df.columns if c != "Grupo"]
+        df = df[ordem]
+    return df, grupos
+
+
+def achar_tabela(page):
+    """Tenta a página e depois os iframes, até achar a tabela de produtos."""
+    for alvo in [page] + list(page.frames):
+        try:
+            df, grupos = extrair_produtos(alvo.content())
+        except Exception:
+            continue
+        if df is not None and len(df) >= 5:
+            if grupos:
+                print("Grupos encontrados na página:", grupos)
+            return df
     return None
 
 
-def data_alvo():
-    """Devolve (data, explicita). Explícita = veio de --data / DATA_TESTE (teste manual)."""
-    texto = argumento("--data") or os.environ.get("DATA_TESTE", "").strip()
-    if texto:
-        return datetime.strptime(texto, "%Y-%m-%d").date(), True
-    return datetime.now(BRASILIA).date(), False
-
-
-# ------------------------------------------------------- verificações leves ----
-def contagens():
-    """Quantos produtos cada dia tem no CSV: {(dia, mês, ano): quantidade}, na ordem do arquivo."""
-    cont = {}
-    if CSV_ARQUIVO.exists():
-        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
-            for linha in csv.reader(f, delimiter=";"):
-                if len(linha) >= 3 and linha[0].isdigit():
-                    chave = tuple(linha[:3])
-                    cont[chave] = cont.get(chave, 0) + 1
-    return cont
-
-
-def chave(dia):
-    return (str(dia.day), str(dia.month), str(dia.year))
-
-
-def esperado(dia):
-    """Quantos produtos um boletim completo deve ter: 90% do dia anterior publicado (mínimo MINIMO_PRODUTOS).
-    O CEASA lança o boletim aos poucos de manhã; com menos que isso, o dia ainda está incompleto."""
-    outros = [n for k, n in contagens().items() if k != chave(dia)]
-    if not outros:
-        return MINIMO_PRODUTOS
-    return max(MINIMO_PRODUTOS, int(outros[-1] * FRACAO_COMPLETO))
-
-
-def produtos_do_dia_anterior(dia):
-    """Nomes dos produtos do último dia publicado ANTES de `dia` (vazio se não houver)."""
-    por_dia = {}
-    if CSV_ARQUIVO.exists():
-        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
-            for linha in csv.reader(f, delimiter=";"):
-                if len(linha) >= 4 and linha[0].isdigit():
-                    d = datetime(int(linha[2]), int(linha[1]), int(linha[0])).date()
-                    if d < dia:
-                        por_dia.setdefault(d, set()).add(linha[3])
-    return por_dia[max(por_dia)] if por_dia else set()
-
-
-def produtos_publicados(dia):
-    nomes = set()
-    if CSV_ARQUIVO.exists():
-        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
-            for linha in csv.reader(f, delimiter=";"):
-                if len(linha) >= 4 and tuple(linha[:3]) == chave(dia):
-                    nomes.add(linha[3])
-    return nomes
-
-
-def avaliar(dia, nomes):
-    """Diz se uma lista de produtos parece o boletim completo.
-    Completo = traz ao menos 90% dos produtos do dia anterior (pelo NOME, não só pela quantidade:
-    em 11/12/2026 o boletim veio com peixes a mais e tomates, batatas etc. ainda faltando)."""
-    if len(nomes) < MINIMO_PRODUTOS:
-        return False, []
-    anteriores = produtos_do_dia_anterior(dia)
-    if not anteriores:
-        return True, []
-    faltando = sorted(anteriores - set(nomes))
-    return len(anteriores & set(nomes)) >= len(anteriores) * FRACAO_COMPLETO, faltando
-
-
-def publicados(dia):
-    return contagens().get(chave(dia), 0)
-
-
-def precisa_rodar(dia, explicita):
-    if not explicita and dia.weekday() >= 5:
-        return False, f"{dia:%d/%m/%Y} é fim de semana: nada a fazer."
-    nomes = produtos_publicados(dia)
-    n = len(nomes)
-    completo, faltando = avaliar(dia, nomes)
-    if n and completo:
-        return False, f"O boletim de {dia:%d/%m/%Y} já foi publicado completo ({n} produtos): nada a fazer."
-    if n:
-        return True, (f"O boletim de {dia:%d/%m/%Y} foi publicado incompleto ({n} produtos; "
-                      f"faltam {len(faltando)} do dia anterior, ex.: {', '.join(faltando[:5])}): "
-                      "vou consultar de novo.")
-    return True, f"Boletim de {dia:%d/%m/%Y} ainda não publicado: vou consultar o site."
-
-
-def avisar_github(rodar):
-    """Passa o resultado para os próximos passos do workflow (só existe no GitHub Actions)."""
-    destino = os.environ.get("GITHUB_OUTPUT")
-    if destino:
-        with open(destino, "a", encoding="utf-8") as f:
-            f.write(f"rodar={'true' if rodar else 'false'}\n")
-
-
-# ------------------------------------------------------------- publicação ----
-def preco_br(valor):
-    return f"{valor:.2f}".replace(".", ",")
-
-
-def preco_ou_traco(valor):
-    """Preço no formato 4,55; traço quando o boletim não trouxe o valor."""
+def _inteiro(valor):
     try:
-        if valor is None or valor != valor:   # vazio ou NaN
-            return "–"
-        return preco_br(float(valor))
-    except (TypeError, ValueError):
-        return "–"
-
-
-def gravar_csv(dia, itens):
-    """Grava o dia no CSV (separador ';' e vírgula decimal: abre direto no Excel em português).
-    Se o dia já existia (boletim incompleto), as linhas antigas dele são substituídas no mesmo lugar."""
-    CSV_ARQUIVO.parent.mkdir(parents=True, exist_ok=True)
-    novas = [[str(dia.day), str(dia.month), str(dia.year), it["produto"], preco_br(it["preco"])]
-             for it in itens]
-    linhas = [CABECALHO]
-    if CSV_ARQUIVO.exists():
-        with CSV_ARQUIVO.open(encoding="utf-8-sig", newline="") as f:
-            linhas = [l for l in csv.reader(f, delimiter=";") if l]
-    pos = next((i for i, l in enumerate(linhas) if tuple(l[:3]) == chave(dia)), None)
-    linhas = [l for l in linhas if tuple(l[:3]) != chave(dia)]
-    if pos is None:
-        linhas += novas
-    else:
-        linhas[pos:pos] = novas
-    with CSV_ARQUIVO.open("w", encoding="utf-8-sig", newline="") as f:
-        csv.writer(f, delimiter=";").writerows(linhas)
-
-
-def data_da_pagina():
-    arquivo = SAIDA / "cotacao.json"
-    try:
-        return datetime.fromisoformat(json.loads(arquivo.read_text(encoding="utf-8"))["data"]).date()
-    except Exception:  # noqa: BLE001
+        return int(float(str(valor).strip()))
+    except (ValueError, TypeError):
         return None
 
 
-PAGINA = """<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cotação CEASA-ES</title>
-<style>
-  :root {{ --texto:#1f2a24; --suave:#66736b; --linha:#e3e8e5; --destaque:#1b6b3a; --fundo-cab:#f3f7f4;
-          --fundo-par:#eaf5ee; --borda:18px; --meio:4px; }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin:0; padding:12px; font:15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         color:var(--texto); background:transparent; }}
-  .cartao {{ background:#fff; border:1px solid var(--linha); border-radius:12px; overflow:hidden; max-width:760px; margin:0 auto; }}
-  header {{ padding:16px 18px 12px; border-bottom:1px solid var(--linha); }}
-  .origem {{ margin:0; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--suave); }}
-  h1 {{ margin:2px 0 0; font-size:20px; color:var(--destaque); }}
-  .nota {{ margin:2px 0 0; font-size:13px; color:var(--suave); }}
-  .busca {{ padding:10px 18px; border-bottom:1px solid var(--linha); display:flex; gap:10px; align-items:center; }}
-  .busca input {{ flex:1; min-width:0; padding:8px 10px; border:1px solid var(--linha); border-radius:8px; font:inherit; }}
-  .busca span {{ color:var(--suave); font-size:13px; white-space:nowrap; }}
-  .rolagem {{ max-height:560px; overflow:auto; }}
-  table {{ width:100%; border-collapse:collapse; table-layout:fixed; }}
-  /* larguras em %, para nunca precisar de rolagem lateral no celular; a embalagem fica embaixo do nome */
-  col.c1 {{ width:43%; }}
-  col.c2, col.c3, col.c4 {{ width:19%; }}
-  th, td {{ padding:4px var(--meio); text-align:left; border-bottom:1px solid var(--linha); overflow-wrap:break-word; }}
-  th:first-child, td:first-child {{ padding-left:var(--borda); }}
-  th:last-child, td:last-child {{ padding-right:var(--borda); }}
-  th {{ position:sticky; top:0; background:var(--fundo-cab); font-size:12px; text-transform:uppercase;
-       letter-spacing:.04em; color:var(--suave); padding-top:6px; padding-bottom:6px; }}
-  td.num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }}
-  th.num {{ text-align:right; }}
-  td .emb {{ display:block; color:var(--suave); font-size:12px; }}
-  td.mc {{ font-weight:600; }}
-  tr.par td {{ background:var(--fundo-par); }}
-  tr:last-child td {{ border-bottom:0; }}
-  footer {{ padding:10px 18px; font-size:12px; color:var(--suave); border-top:1px solid var(--linha); }}
-  @media (max-width:520px) {{ :root {{ --borda:10px; }} header, .busca, footer {{ padding-left:10px; padding-right:10px; }} }}
-</style>
-</head>
-<body>
-<div class="cartao">
-  <header>
-    <p class="origem">CEASA-ES · Grande Vitória</p>
-    <h1>Cotação do dia {data_br}</h1>
-    <p class="nota">Preços em R$: mínimo, comum e máximo.</p>
-  </header>
-  <div class="busca">
-    <input id="q" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
-    <span id="contagem">{total} produtos</span>
-  </div>
-  <div class="rolagem">
-    <table>
-      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>
-      <thead><tr><th>Produto</th><th class="num">Mín</th><th class="num">Comum</th><th class="num">Máx</th></tr></thead>
-      <tbody id="corpo">
-{linhas}
-      </tbody>
-    </table>
-  </div>
-  <footer>Informações atualizadas em {atualizado} conforme o boletim diário do CEASA-ES.{aviso}</footer>
-</div>
-<script>
-  var q = document.getElementById('q'), linhas = document.querySelectorAll('#corpo tr'),
-      contagem = document.getElementById('contagem');
-  q.addEventListener('input', function () {{
-    var t = q.value.trim().toLowerCase(), n = 0;
-    linhas.forEach(function (tr) {{
-      var ok = tr.textContent.toLowerCase().indexOf(t) !== -1;
-      tr.style.display = ok ? '' : 'none';
-      if (ok) {{ tr.classList.toggle('par', n % 2 === 1); n++; }}
-    }});
-    contagem.textContent = n + (n === 1 ? ' produto' : ' produtos');
-  }});
-</script>
-</body>
-</html>
-"""
-
-
-def gerar_pagina(dia, itens, atualizado_em=None, escrever_json=True, completo=True):
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    agora = atualizado_em or datetime.now(BRASILIA)
-    linhas = "\n".join(
-        f'        <tr{" class=\"par\"" if i % 2 else ""}><td>{html.escape(it["produto"])}'
-        f'<span class="emb">{html.escape(it["embalagem"])}</span></td>'
-        f'<td class="num">{preco_ou_traco(it.get("minimo"))}</td>'
-        f'<td class="num mc">{preco_br(it["preco"])}</td>'
-        f'<td class="num">{preco_ou_traco(it.get("maximo"))}</td></tr>'
-        for i, it in enumerate(itens))
-    (SAIDA / "cotacao.html").write_text(
-        PAGINA.format(data_br=f"{dia:%d/%m/%Y}", total=len(itens), linhas=linhas,
-                      atualizado=f"{agora:%d/%m/%Y às %H:%M}",
-                      aviso="" if completo else " O CEASA ainda está lançando o boletim de hoje: "
-                                                 "a lista será completada nas próximas atualizações."),
-        encoding="utf-8")
-    if escrever_json:
-        (SAIDA / "cotacao.json").write_text(
-            json.dumps({"data": dia.isoformat(), "data_br": f"{dia:%d/%m/%Y}",
-                        "mercado": "CEASA Grande Vitória",
-                        "atualizado_em": agora.isoformat(timespec="seconds"),
-                        "completo": completo,
-                        "itens": itens}, ensure_ascii=False, indent=1),
-            encoding="utf-8")
-
-
-def modo_refazer():
-    """--data refazer (ou DATA_TESTE=refazer): só reconstrói a página com os dados já publicados."""
-    texto = (argumento("--data") or os.environ.get("DATA_TESTE", "")).strip().lower()
-    return texto == "refazer"
-
-
-def refazer_pagina():
-    arquivo = SAIDA / "cotacao.json"
-    if not arquivo.exists():
-        print("Ainda não há boletim publicado: nada para refazer.")
-        return 0
-    dados = json.loads(arquivo.read_text(encoding="utf-8"))
-    dia = datetime.fromisoformat(dados["data"]).date()
-    atualizado = datetime.fromisoformat(dados["atualizado_em"])
-    gerar_pagina(dia, dados["itens"], atualizado, escrever_json=False,
-                 completo=dados.get("completo", True))
-    print(f"Página refeita com os dados de {dia:%d/%m/%Y} ({len(dados['itens'])} produtos), "
-          "sem consultar o site.")
+def _ultima_linha(ws):
+    """Última linha que realmente tem conteúdo (ignora linhas vazias só formatadas)."""
+    for r in range(ws.max_row, 0, -1):
+        if any(c.value not in (None, "") for c in ws[r]):
+            return r
     return 0
 
 
-# ------------------------------------------------------------ diagnóstico ----
-EVENTOS = []   # diálogos, erros de JavaScript e pedidos que falharam durante a consulta
+def _escrever_linha(ws, r, valores):
+    for col, v in enumerate(valores, start=1):
+        ws.cell(row=r, column=col, value=v)
+    ws.cell(row=r, column=1).number_format = "00"    # dia  -> aparece 09
+    ws.cell(row=r, column=2).number_format = "00"    # mês  -> aparece 09
+    ws.cell(row=r, column=3).number_format = "0"     # ano
+    ws.cell(row=r, column=5).number_format = "0.00"  # preço M.C.
 
 
-def observar(page):
-    page.on("dialog", lambda d: (EVENTOS.append(f"diálogo: {d.message[:120]}"), d.accept()))
-    page.on("pageerror", lambda e: EVENTOS.append(f"erro JS: {str(e)[:150]}"))
-    page.on("requestfailed", lambda r: EVENTOS.append(f"pedido falhou: {r.url[:100]}"))
+def _nova_planilha(linhas):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = NOME_ABA
+    ws.append(CABECALHO)
+    for i, linha in enumerate(linhas, start=2):
+        _escrever_linha(ws, i, linha)
+    for letra, larg in zip("ABCDE", (6, 6, 8, 34, 10)):
+        ws.column_dimensions[letra].width = larg
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:E{max(ws.max_row, 1)}"
+    wb.save(ARQUIVO)
 
 
-def diagnosticar(pagina):
-    """Quando a tabela não aparece, guarda o que o robô viu em docs/debug/ e mostra um resumo."""
+def _migrar_formato_antigo():
+    """
+    Se a planilha existente está em um formato de versão anterior do robô
+    (coluna 'Data' única), converte para o formato novo e guarda uma cópia.
+    """
+    if not ARQUIVO.exists():
+        return
     try:
-        try:
-            estado = pagina.evaluate(
-                "typeof Nm_Proc_Atualiz === 'undefined' ? 'indefinido' : String(Nm_Proc_Atualiz)")
-        except Exception:  # noqa: BLE001
-            estado = "?"
-        print(f"Diagnóstico: Nm_Proc_Atualiz={estado} | eventos da página: {EVENTOS[-8:] or 'nenhum'}")
-        pasta = SAIDA / "debug"
-        pasta.mkdir(parents=True, exist_ok=True)
-        texto = " ".join(pagina.inner_text("body").split())
-        print(f"Diagnóstico: endereço {pagina.url} | título {pagina.title()!r} "
-              f"| frames {len(pagina.frames)}")
-        print(f"Diagnóstico: texto visível ({len(texto)} caracteres): {texto[:300] or '(vazio)'}")
-        (pasta / "resultado.html").write_text(pagina.content(), encoding="utf-8")
-        pagina.screenshot(path=str(pasta / "resultado.png"), full_page=True)
-    except Exception as e:  # noqa: BLE001
-        print(f"Diagnóstico: não consegui inspecionar a página ({e})")
+        antigo = pd.read_excel(ARQUIVO)
+    except Exception:
+        return
+    if "Data" not in antigo.columns:
+        return  # já está no formato novo
+
+    carimbo = f"{datetime.now():%Y%m%d_%H%M%S}"
+    copia = ARQUIVO.with_name(f"cotacoes_ceasa_antigo_{carimbo}.xlsx")
+    shutil.copy(ARQUIVO, copia)
+    print(f"Cópia da planilha antiga salva em {copia.name}")
+
+    if "Produto" in antigo.columns and "M.C." in antigo.columns:
+        datas = pd.to_datetime(antigo["Data"], dayfirst=True, errors="coerce")
+        linhas = [
+            [int(d.day), int(d.month), int(d.year), p, float(mc)]
+            for d, p, mc in zip(datas, antigo["Produto"], antigo["M.C."])
+            if pd.notna(d) and pd.notna(p) and pd.notna(mc)
+        ]
+        _nova_planilha(linhas)
+        print(f"Planilha antiga convertida para o formato novo ({len(linhas)} linhas mantidas).")
+    else:
+        ARQUIVO.unlink()  # formato antigo inutilizável; começa do zero
 
 
-# ------------------------------------------------------------- principal ----
+def salvar_planilha(tabela, data_txt):
+    """
+    Acrescenta o dia no FINAL da planilha (abaixo da última linha preenchida),
+    sem repetir o cabeçalho e sem alterar o que já existe.
+    Colunas: Dia | Mês | Ano | Produto | M.C.
+    """
+    d = datetime.strptime(data_txt, "%d/%m/%Y")
+
+    base = tabela[["Produto", "M.C."]].dropna(subset=["M.C."])
+    if PRODUTOS:
+        base = base[base["Produto"].isin(PRODUTOS)]
+        faltando = [p for p in PRODUTOS if p not in set(base["Produto"])]
+        if faltando:
+            print("Aviso: não encontrei no boletim de hoje:", faltando)
+    novas = [[d.day, d.month, d.year, p, float(mc)]
+             for p, mc in zip(base["Produto"], base["M.C."])]
+    if not novas:
+        print("Nenhum produto para gravar hoje.")
+        return False
+
+    try:
+        _migrar_formato_antigo()
+
+        if not ARQUIVO.exists():
+            _nova_planilha(novas)
+            print(f"Planilha criada com {len(novas)} linhas em {ARQUIVO}")
+            return True
+
+        wb = load_workbook(ARQUIVO)
+        ws = wb[NOME_ABA] if NOME_ABA in wb.sheetnames else wb.active
+        ultima = _ultima_linha(ws)
+
+        # já gravou esse dia? (olha as colunas Dia/Mês/Ano)
+        for dia, mes, ano in ws.iter_rows(min_row=1, max_row=ultima, max_col=3,
+                                          values_only=True):
+            if (_inteiro(dia), _inteiro(mes), _inteiro(ano)) == (d.day, d.month, d.year):
+                print(f"A data {data_txt} já está na planilha. Nada a fazer.")
+                return False
+
+        if ultima == 0:  # planilha vazia: escreve o cabeçalho uma única vez
+            for col, nome in enumerate(CABECALHO, start=1):
+                ws.cell(row=1, column=col, value=nome)
+            ultima = 1
+
+        primeira_nova = ultima + 1
+        for i, linha in enumerate(novas, start=primeira_nova):
+            _escrever_linha(ws, i, linha)
+        if ws.auto_filter.ref:
+            ws.auto_filter.ref = f"A1:E{primeira_nova + len(novas) - 1}"
+        wb.save(ARQUIVO)
+        print(f"{len(novas)} linhas gravadas nas linhas {primeira_nova} a "
+              f"{primeira_nova + len(novas) - 1} de {ARQUIVO}")
+        return True
+    except PermissionError:
+        print(f"Não consegui salvar. Feche a planilha {ARQUIVO.name} no Excel e rode de novo.")
+        sys.exit(1)
+
+
 def main():
-    if modo_refazer():
-        if "--precisa-rodar" in sys.argv:
-            print("Modo refazer: vou reconstruir a página sem consultar o site.")
-            avisar_github(True)
-            return 0
-        return refazer_pagina()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=not DEBUG)
+        page = browser.new_page()
+        page.goto(URL, wait_until="networkidle")
 
-    dia, explicita = data_alvo()
-    rodar, motivo = precisa_rodar(dia, explicita)
-    print(motivo)
+        sel_mercado = page.locator("#id_sc_field_mercado")
+        sel_data = page.locator("#id_sc_field_datas")
 
-    if "--precisa-rodar" in sys.argv:
-        avisar_github(rodar)
-        return 0
-    if not rodar:
-        return 0
+        # 1) Mercado
+        sel_mercado.select_option(label=MERCADO)
+        page.wait_for_timeout(2000)  # o site carrega as datas via AJAX
 
-    # imports pesados só aqui, para a verificação acima funcionar sem nada instalado
-    from playwright.sync_api import sync_playwright
-    import cotacao_ceasa as cot
-    import cotacao_ceasa_historico as hist
+        # 2) Data: pega a mais recente (seleciona pelo valor interno da opção)
+        opcoes = sel_data.locator("option").evaluate_all(
+            "els => els.map(e => ({value: e.value, text: e.textContent}))"
+        )
+        opcoes = [o for o in opcoes if o["value"].strip()]
+        escolhida = data_mais_recente(opcoes)
+        data_alvo = escolhida["text"].strip()
+        sel_data.select_option(value=escolhida["value"])
+        print(f"Data selecionada: {data_alvo}")
 
-    if os.environ.get("CEASA_URL"):
-        cot.URL = os.environ["CEASA_URL"]
-    hist.ESPERA_TABELA = 25        # o servidor é lento visto de fora do Brasil: espera até ~25 s pela tabela
-    hist.AO_FALHAR = diagnosticar
+        if DEBUG:
+            salvar_debug(page, "1_formulario_preenchido")
 
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            observar(page)
-            datas = hist.listar_datas(page)
-            valor = next((v for d, v in datas if d.date() == dia), None)
-            if valor is None:
-                browser.close()
-                print(f"Ainda não saiu: {dia:%d/%m/%Y} não consta na lista de datas do site.")
-                return 0
-            tabela = hist.consultar_dia(page, valor)
-            browser.close()
-    except Exception as e:  # noqa: BLE001
-        print(f"ERRO ao acessar o site do CEASA: {e}")
-        return 1
-
-    if tabela is None or "M.C." not in tabela.columns or len(tabela) < MINIMO_PRODUTOS:
-        n = 0 if tabela is None else len(tabela)
-        print(f"Ainda incompleto: a tabela de {dia:%d/%m/%Y} veio com {n} produtos "
-              f"(mínimo esperado: {MINIMO_PRODUTOS}). Tento de novo na próxima rodada.")
-        return 0
-
-    tabela = tabela.dropna(subset=["M.C."])
-    if cot.PRODUTOS:
-        tabela = tabela[tabela["Produto"].isin(cot.PRODUTOS)]
-    def numero(v):
+        # 3) Botão Ok (é um link com id sub_form_t; o site envia o formulário)
+        contexto = page.context
         try:
-            v = float(v)
-            return None if v != v else v
-        except (TypeError, ValueError):
-            return None
+            with page.expect_navigation(wait_until="load", timeout=30000):
+                page.click("#sub_form_t")
+        except PWTimeout:
+            print("Sem navegação na mesma aba; verificando se abriu outra aba...")
+        page.wait_for_timeout(3000)
+        page = contexto.pages[-1]  # caso o resultado tenha aberto em nova aba
+        page.wait_for_load_state("load")
 
-    vazio = [None] * len(tabela)
-    itens = [{"produto": str(p), "embalagem": "" if e is None or str(e) == "<NA>" else str(e),
-              "minimo": numero(mn), "preco": float(mc), "maximo": numero(mx)}
-             for p, e, mn, mc, mx in zip(tabela["Produto"],
-                                         tabela.get("Embalagem", [""] * len(tabela)),
-                                         tabela.get("Mínimo", vazio), tabela["M.C."],
-                                         tabela.get("Máximo", vazio))]
-    if not itens:
-        print("Nenhum produto para publicar (confira a lista PRODUTOS).")
-        return 0
+        if DEBUG:
+            salvar_debug(page, "2_resultado")
 
-    antigos = produtos_publicados(dia)
-    novos = {it["produto"] for it in itens}
-    if antigos and (novos <= antigos):
-        print(f"O site ainda mostra {len(itens)} produtos para {dia:%d/%m/%Y}, nenhum novo em relação "
-              f"aos {len(antigos)} já publicados. Tento de novo na próxima rodada.")
-        return 0
+        # 4) Lê a tabela de produtos (com o navegador ainda aberto)
+        tabela = achar_tabela(page)
+        browser.close()
 
-    completo, faltando = avaliar(dia, novos)
-    meta = f"faltam {len(faltando)} do dia anterior, ex.: {', '.join(faltando[:5])}"
-    gravar_csv(dia, itens)
-    pagina = data_da_pagina()
-    if pagina is None or dia >= pagina:     # não troca a página de um dia mais novo por um dia antigo
-        gerar_pagina(dia, itens, completo=completo)
-    situacao = "completo" if completo else f"ainda incompleto ({meta})"
-    print(f"Publicado: {len(itens)} produtos de {dia:%d/%m/%Y} ({situacao}) "
-          f"em {CSV_ARQUIVO} e {SAIDA / 'cotacao.html'}.")
-    return 0
+    if tabela is None:
+        print("Não encontrei a tabela de produtos. Rode com --debug e envie os arquivos da pasta debug/.")
+        sys.exit(1)
+
+    # 5) Salva sem duplicar o dia
+    salvar_planilha(tabela, data_alvo)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
