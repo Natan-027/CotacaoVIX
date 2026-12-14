@@ -2,9 +2,79 @@
  "data": "2026-12-14",
  "data_br": "14/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-14T09:31:07-03:00",
- "completo": false,
+ "atualizado_em": "2026-12-14T10:46:18-03:00",
+ "completo": true,
  "itens": [
+  {
+   "produto": "BAGRE",
+   "embalagem": "KG",
+   "minimo": 6.0,
+   "preco": 6.0,
+   "maximo": 6.0
+  },
+  {
+   "produto": "CACAO",
+   "embalagem": "KG",
+   "minimo": 22.0,
+   "preco": 22.0,
+   "maximo": 22.0
+  },
+  {
+   "produto": "CORVINA",
+   "embalagem": "KG",
+   "minimo": 13.0,
+   "preco": 13.0,
+   "maximo": 13.0
+  },
+  {
+   "produto": "DOURADO",
+   "embalagem": "KG",
+   "minimo": 23.0,
+   "preco": 23.0,
+   "maximo": 23.0
+  },
+  {
+   "produto": "PAPA TERRA",
+   "embalagem": "KG",
+   "minimo": 20.0,
+   "preco": 20.0,
+   "maximo": 20.0
+  },
+  {
+   "produto": "PARGO",
+   "embalagem": "KG",
+   "minimo": 10.0,
+   "preco": 10.0,
+   "maximo": 10.0
+  },
+  {
+   "produto": "PEROA",
+   "embalagem": "KG",
+   "minimo": 15.0,
+   "preco": 15.0,
+   "maximo": 15.0
+  },
+  {
+   "produto": "PESCADINHA",
+   "embalagem": "KG",
+   "minimo": 13.0,
+   "preco": 13.0,
+   "maximo": 13.0
+  },
+  {
+   "produto": "TILAPIA",
+   "embalagem": "KG",
+   "minimo": 14.0,
+   "preco": 14.0,
+   "maximo": 14.0
+  },
+  {
+   "produto": "XIXARRO",
+   "embalagem": "KG",
+   "minimo": 11.0,
+   "preco": 11.0,
+   "maximo": 11.0
+  },
   {
    "produto": "AGRIAO",
    "embalagem": "KG",
