@@ -2,7 +2,7 @@
  "data": "2026-12-17",
  "data_br": "17/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-17T09:31:05-03:00",
+ "atualizado_em": "2026-12-17T09:45:59-03:00",
  "completo": false,
  "itens": [
   {
@@ -186,6 +186,104 @@
    "minimo": 7.14,
    "preco": 7.14,
    "maximo": 7.14
+  },
+  {
+   "produto": "ABOBORA JACARE MADURA",
+   "embalagem": "KG",
+   "minimo": 2.89,
+   "preco": 2.89,
+   "maximo": 2.89
+  },
+  {
+   "produto": "ABOBORA MARANHAO",
+   "embalagem": "KG",
+   "minimo": 4.14,
+   "preco": 4.14,
+   "maximo": 4.14
+  },
+  {
+   "produto": "ABOBORA JAPONESA",
+   "embalagem": "KG",
+   "minimo": 4.21,
+   "preco": 4.21,
+   "maximo": 4.21
+  },
+  {
+   "produto": "ALHO IMP BRANCO CHINES",
+   "embalagem": "KG",
+   "minimo": 17.2,
+   "preco": 17.6,
+   "maximo": 18.0
+  },
+  {
+   "produto": "BATATA LISA AGATHA ESP",
+   "embalagem": "KG",
+   "minimo": 5.48,
+   "preco": 5.65,
+   "maximo": 5.82
+  },
+  {
+   "produto": "BATATA LISA AGATHA PRIM",
+   "embalagem": "KG",
+   "minimo": 2.84,
+   "preco": 2.93,
+   "maximo": 2.98
+  },
+  {
+   "produto": "BATATA LISA ASTER.ESP",
+   "embalagem": "KG",
+   "minimo": 5.1,
+   "preco": 5.33,
+   "maximo": 5.54
+  },
+  {
+   "produto": "CEBOLA AMARELA C3",
+   "embalagem": "KG",
+   "minimo": 7.19,
+   "preco": 7.31,
+   "maximo": 7.5
+  },
+  {
+   "produto": "CEBOLA AMARELA C2",
+   "embalagem": "KG",
+   "minimo": 6.29,
+   "preco": 6.38,
+   "maximo": 6.5
+  },
+  {
+   "produto": "CEBOLA AMARELA C4",
+   "embalagem": "KG",
+   "minimo": 7.19,
+   "preco": 7.31,
+   "maximo": 7.5
+  },
+  {
+   "produto": "CEBOLA ROXA C3",
+   "embalagem": "KG",
+   "minimo": 8.58,
+   "preco": 8.75,
+   "maximo": 9.0
+  },
+  {
+   "produto": "CENOURA EXTRA A",
+   "embalagem": "KG",
+   "minimo": 4.89,
+   "preco": 4.92,
+   "maximo": 4.97
+  },
+  {
+   "produto": "CENOURA EXTRA",
+   "embalagem": "KG",
+   "minimo": 3.38,
+   "preco": 3.38,
+   "maximo": 3.38
+  },
+  {
+   "produto": "ABACATE COMUM EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.71,
+   "preco": 2.88,
+   "maximo": 3.04
   },
   {
    "produto": "CAQUI FUYU T.48-56",
