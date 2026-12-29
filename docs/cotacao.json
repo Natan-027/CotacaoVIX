@@ -2,7 +2,7 @@
  "data": "2026-12-29",
  "data_br": "29/12/2026",
  "mercado": "CEASA Grande Vitória",
- "atualizado_em": "2026-12-29T09:31:11-03:00",
+ "atualizado_em": "2026-12-29T09:46:11-03:00",
  "completo": false,
  "itens": [
   {
@@ -279,6 +279,76 @@
    "maximo": 7.14
   },
   {
+   "produto": "ABOBRINHA PRINCESA",
+   "embalagem": "KG",
+   "minimo": 2.09,
+   "preco": 2.16,
+   "maximo": 2.29
+  },
+  {
+   "produto": "BERINJELA EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.61,
+   "preco": 2.83,
+   "maximo": 3.0
+  },
+  {
+   "produto": "CHUCHU EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.22,
+   "preco": 2.22,
+   "maximo": 2.22
+  },
+  {
+   "produto": "JILO COMPRIDO EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.86,
+   "preco": 3.17,
+   "maximo": 3.57
+  },
+  {
+   "produto": "JILO REDONDO EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.86,
+   "preco": 3.17,
+   "maximo": 3.57
+  },
+  {
+   "produto": "MAXIXE",
+   "embalagem": "KG",
+   "minimo": 2.46,
+   "preco": 2.54,
+   "maximo": 2.63
+  },
+  {
+   "produto": "MILHO VERDE COM PALHA",
+   "embalagem": "KG",
+   "minimo": 2.79,
+   "preco": 2.79,
+   "maximo": 2.79
+  },
+  {
+   "produto": "MILHO VERDE SEM PALHA",
+   "embalagem": "KG",
+   "minimo": 7.75,
+   "preco": 7.75,
+   "maximo": 7.75
+  },
+  {
+   "produto": "PEPINO JAPONES",
+   "embalagem": "KG",
+   "minimo": 2.43,
+   "preco": 2.57,
+   "maximo": 2.71
+  },
+  {
+   "produto": "PEPINO COMUM EXTRA A",
+   "embalagem": "KG",
+   "minimo": 2.28,
+   "preco": 2.41,
+   "maximo": 2.47
+  },
+  {
    "produto": "PIMENTAO AMARELO",
    "embalagem": "KG",
    "minimo": 17.11,
@@ -291,6 +361,20 @@
    "minimo": 17.11,
    "preco": 17.33,
    "maximo": 17.44
+  },
+  {
+   "produto": "PIMENTAO VERDE EXTRA A",
+   "embalagem": "KG",
+   "minimo": 6.3,
+   "preco": 6.98,
+   "maximo": 7.78
+  },
+  {
+   "produto": "QUIABO EXTRA",
+   "embalagem": "KG",
+   "minimo": 2.27,
+   "preco": 2.46,
+   "maximo": 2.65
   },
   {
    "produto": "LARANJA BAIA T 84-120",
